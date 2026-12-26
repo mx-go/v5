@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>金色笔记</title>
+<script>
+(function(){
+  try {
+    if (location.search.indexOf("lock=1") === -1 && (localStorage.getItem("rv_v5_key_v1") || sessionStorage.getItem("rv_v5_guest_sess_v1"))) {
+      document.documentElement.classList.add("auto-unlocking");
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #18202c;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --danger: #dc2626;
+    --input-bg: #f8fafc;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --danger: #f87171;
+      --input-bg: #0f172a;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auto-loader {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .auto-spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--accent);
+    animation: rvSpin 0.7s linear infinite;
+  }
+  @keyframes rvSpin { to { transform: rotate(360deg); } }
+  html.auto-unlocking #lockCard { display: none; }
+  html.auto-unlocking #autoLoader { display: flex; }
+  .card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 26px 26px;
+    box-shadow: var(--shadow);
+  }
+  .icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.12);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin: 0 auto 16px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .input-group {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    height: 44px;
+    padding: 0 44px 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .toggle-vis {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .opt-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .opt-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .btn {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:disabled { opacity: 0.65; cursor: wait; }
+  .msg {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--danger);
+  }
+  .msg.ok { color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="auto-loader" id="autoLoader" role="status" aria-live="polite">
+    <div class="auto-spinner" aria-hidden="true"></div>
+    <div id="autoLoaderText">正在打开金色笔记...</div>
+  </div>
+
+  <div class="card" id="lockCard">
+    <div class="icon-wrap" aria-hidden="true">🔒</div>
+    <h1>金色笔记</h1>
+    <form id="unlockForm" autocomplete="off">
+      <div class="input-group">
+        <input id="passInput" type="password" placeholder="请输入访问口令" autocomplete="current-password" autofocus required>
+        <button type="button" class="toggle-vis" id="visBtn" aria-label="显示/隐藏口令" title="显示/隐藏口令">👁️</button>
+      </div>
+      <div class="opt-row">
+        <label><input type="checkbox" id="rememberChk" checked> 本机记住解锁态</label>
+      </div>
+      <button type="submit" class="btn" id="unlockBtn">解锁查看</button>
+      <div class="msg" id="msgBox" role="alert"></div>
+    </form>
+  </div>
+
+  <script type="application/json" id="vaultPayload">{"v":3,"alg":"AES-256-GCM","kdf":"PBKDF2-SHA256","iter":310000,"slots":[{"role":"admin","s":"b3EYlgxVCdhbk5s9nedEzQ==","iv":"AFzGrw8e1pK0cs8d","chkIv":"v5+paGMhAjVUronb","chk":"ucW3lF+BPgxm9G9RxvmrpQwzX/oq0+LpATmeZL5T","file":"a.363d66bd7552.bin","bytes":147413,"lazy":{"file":"a-lazy.2a1f773ebb0e.bin","iv":"4pHgM8G4XVnG+Cgt","bytes":235497},"svg":{"file":"a-svg.2a91a558c3d5.bin","iv":"W0TG0NYkKdQboK3p","bytes":14846}},{"role":"guest","s":"w95gnOWy9ifV1tcE9stZ1w==","iv":"Lgd0QLv0APeieEeZ","chkIv":"jtgN5mq8WRLd+z/E","chk":"s/K8Snl9Ylqt70r/wWwWLJsbaIpP8KYidVHYXhtx","file":"g.e1ef0ff369f6.bin","bytes":132365,"lazy":{"file":"g-lazy.4ecac0c1efad.bin","iv":"p5/mmp8kv/9wq3py","bytes":228167},"svg":{"file":"g-svg.cb04a02ce0e5.bin","iv":"nV8VhYLZtmaq6kn1","bytes":14846}}]}</script>
+  <script>
+  (function() {
+    "use strict";
+    var ADMIN_STORE_KEY = "rv_v5_key_v1";
+    var GUEST_SESS_KEY = "rv_v5_guest_sess_v1";
+    var BIN_CACHE_NAME = "rv_v5_bin_v1";
+    var payload = JSON.parse(document.getElementById("vaultPayload").textContent);
+    var slots = Array.isArray(payload.slots) ? payload.slots : [];
+    var form = document.getElementById("unlockForm");
+    var passInput = document.getElementById("passInput");
+    var visBtn = document.getElementById("visBtn");
+    var rememberChk = document.getElementById("rememberChk");
+    var unlockBtn = document.getElementById("unlockBtn");
+    var msgBox = document.getElementById("msgBox");
+    var autoLoaderText = document.getElementById("autoLoaderText");
+
+    function b64ToBytes(b64) {
+      var bin = atob(b64);
+      var len = bin.length;
+      var out = new Uint8Array(len);
+      for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64(bytes) {
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function setMsg(text, isInfo) {
+      msgBox.textContent = text || "";
+      msgBox.className = isInfo ? "msg ok" : "msg";
+    }
+
+    function revealLockCard() {
+      document.documentElement.classList.remove("auto-unlocking");
+    }
+
+    async function gunzipBytes(u8) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("当前浏览器版本过旧，请使用 Chrome / Safari / 系统新版浏览器打开");
+      }
+      var ds = new DecompressionStream("gzip");
+      var stream = new Blob([u8]).stream().pipeThrough(ds);
+      var buf = await new Response(stream).arrayBuffer();
+      return new TextDecoder("utf-8").decode(buf);
+    }
+
+    async function deriveRawKeyBytes(passphrase, saltB64) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("需要 HTTPS 安全环境才能使用 Web Crypto 解密");
+      }
+      var enc = new TextEncoder();
+      var baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(passphrase),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      var bits = await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(saltB64),
+          iterations: payload.iter,
+          hash: "SHA-256"
+        },
+        baseKey,
+        256
+      );
+      return new Uint8Array(bits);
+    }
+
+    async function importAesKey(rawKeyBytes, role) {
+      var usages = role === "admin" ? ["encrypt", "decrypt"] : ["decrypt"];
+      return await crypto.subtle.importKey(
+        "raw",
+        rawKeyBytes,
+        { name: "AES-GCM" },
+        false,
+        usages
+      );
+    }
+
+    function createEditCryptoBridge(slot, aesKey) {
+      if (!slot || slot.role !== "admin" || !aesKey) return null;
+      var saltB64 = slot.s;
+      return {
+        saltB64: saltB64,
+        encryptJson: async function(obj) {
+          var plainStr = JSON.stringify(obj);
+          var plainBytes = new TextEncoder().encode(plainStr);
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          var ctBuf = await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: iv },
+            aesKey,
+            plainBytes
+          );
+          var itemsObj = (obj && obj.items && typeof obj.items === "object") ? obj.items : {};
+          return {
+            v: 1,
+            alg: "AES-256-GCM",
+            salt: saltB64,
+            iv: bytesToB64(iv),
+            ct: bytesToB64(new Uint8Array(ctBuf)),
+            count: Object.keys(itemsObj).length,
+            archivedBefore: Number(obj && obj.archivedBefore) || 0,
+            updatedAt: Number(obj && obj.updatedAt) || Date.now()
+          };
+        },
+        decryptJson: async function(envelope) {
+          if (!envelope || typeof envelope !== "object" || !envelope.iv || !envelope.ct) {
+            return { ok: false, reason: "invalid_envelope", data: null };
+          }
+          if (envelope.salt && envelope.salt !== saltB64) {
+            return { ok: false, reason: "salt_mismatch", data: null };
+          }
+          try {
+            var plainBuf = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: b64ToBytes(envelope.iv) },
+              aesKey,
+              b64ToBytes(envelope.ct)
+            );
+            var txt = new TextDecoder("utf-8").decode(plainBuf);
+            return { ok: true, reason: "", data: JSON.parse(txt) };
+          } catch (err) {
+            return { ok: false, reason: (err && err.name) || "decrypt_failed", data: null };
+          }
+        }
+      };
+    }
+
+    async function verifySlotSentinel(slot, aesKey) {
+      if (!slot.chk || !slot.chkIv) return true;
+      var plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(slot.chkIv) },
+        aesKey,
+        b64ToBytes(slot.chk)
+      );
+      var txt = new TextDecoder("utf-8").decode(plain);
+      if (txt !== "rv-v3-ok:" + slot.role) {
+        throw new DOMException("Key check mismatch", "OperationError");
+      }
+      return true;
+    }
+
+    function getSlotValidUrlSet(slot) {
+      var set = new Set();
+      if (slot.file) set.add(new URL(slot.file, location.href).href);
+      if (slot.lazy && slot.lazy.file) set.add(new URL(slot.lazy.file, location.href).href);
+      if (slot.svg && slot.svg.file) set.add(new URL(slot.svg.file, location.href).href);
+      return set;
+    }
+
+    var STALE_RELOAD_KEY = "rv_v5_stale_reload_ts";
+    function createHttpError(status) {
+      var err = new Error("密文加载失败（HTTP " + status + "）");
+      err.httpStatus = status;
+      return err;
+    }
+
+    function tryReloadStaleManifest(reasonText) {
+      try {
+        var last = Number(sessionStorage.getItem(STALE_RELOAD_KEY) || "0");
+        if (Date.now() - last < 20000) return false;
+        sessionStorage.setItem(STALE_RELOAD_KEY, String(Date.now()));
+        var txt = reasonText || "检测到新版本，正在自动刷新...";
+        if (autoLoaderText) autoLoaderText.textContent = txt;
+        if (msgBox) setMsg(txt, true);
+        var u = new URL(location.href);
+        u.searchParams.set("_r", String(Date.now()));
+        location.replace(u.toString());
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchChunkCipherBuffer(slot, chunk, validUrlSet, isCore, forceReload) {
+      var fileUrl = new URL(chunk.file, location.href).href;
+      var usePersistentCache = slot.role === "admin" && typeof caches !== "undefined";
+      if (usePersistentCache) {
+        try {
+          var cache = await caches.open(BIN_CACHE_NAME);
+          if (!forceReload) {
+            var cached = await cache.match(fileUrl);
+            if (cached && cached.ok) {
+              var cachedBuf = await cached.arrayBuffer();
+              if (!chunk.bytes || cachedBuf.byteLength === chunk.bytes) {
+                return { buf: cachedBuf, fromCache: true };
+              }
+            }
+          }
+          if (isCore && autoLoaderText) autoLoaderText.textContent = "发现更新，正在同步密文...";
+          var netRes = await fetch(fileUrl, { cache: forceReload ? "reload" : "force-cache" });
+          if (!netRes.ok) throw createHttpError(netRes.status);
+          var resForCache = netRes.clone();
+          var buf = await netRes.arrayBuffer();
+          // Persist cache & prune obsolete hashes asynchronously so critical unlock path is never blocked
+          cache.put(fileUrl, resForCache).then(function() {
+            return cache.keys();
+          }).then(function(keys) {
+            var tasks = [];
+            for (var k = 0; k < keys.length; k++) {
+              if (!validUrlSet.has(keys[k].url)) tasks.push(cache.delete(keys[k]));
+            }
+            return Promise.all(tasks);
+          }).catch(function() {});
+          return { buf: buf, fromCache: false };
+        } catch (e) {
+          // Do not mask HTTP errors (e.g., 404 stale manifest) by issuing a duplicate fetch
+          if (e && e.httpStatus) throw e;
+          // Fall back to direct fetch if Cache API is restricted
+        }
+      }
+      var res = await fetch(fileUrl, { cache: forceReload ? "reload" : (slot.role === "admin" ? "force-cache" : "no-store") });
+      if (!res.ok) throw createHttpError(res.status);
+      return { buf: await res.arrayBuffer(), fromCache: false };
+    }
+
+    async function decryptChunkWithAesKey(slot, chunk, aesKey, validUrlSet, isCore) {
+      var fetched = await fetchChunkCipherBuffer(slot, chunk, validUrlSet, isCore, false);
+      try {
+        var plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(chunk.iv) },
+          aesKey,
+          fetched.buf
+        );
+        return await gunzipBytes(new Uint8Array(plainBuf));
+      } catch (err) {
+        // Self-heal once if cached or proxy-cached ciphertext ever mismatches IV/authTag
+        if (err && err.name === "OperationError") {
+          var fresh = await fetchChunkCipherBuffer(slot, chunk, validUrlSet, isCore, true);
+          var plainBuf2 = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: b64ToBytes(chunk.iv) },
+            aesKey,
+            fresh.buf
+          );
+          return await gunzipBytes(new Uint8Array(plainBuf2));
+        }
+        throw err;
+      }
+    }
+
+    async function decryptCoreWithAesKey(slot, aesKey, preFetched) {
+      var validUrlSet = getSlotValidUrlSet(slot);
+      var coreChunk = { file: slot.file, iv: slot.iv, bytes: slot.bytes };
+      var fetched = preFetched || await fetchChunkCipherBuffer(slot, coreChunk, validUrlSet, true, false);
+      try {
+        var plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(slot.iv) },
+          aesKey,
+          fetched.buf
+        );
+        return await gunzipBytes(new Uint8Array(plainBuf));
+      } catch (err) {
+        if (err && err.name === "OperationError" && fetched.fromCache) {
+          var fresh = await fetchChunkCipherBuffer(slot, coreChunk, validUrlSet, true, true);
+          var plainBuf2 = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: b64ToBytes(slot.iv) },
+            aesKey,
+            fresh.buf
+          );
+          return await gunzipBytes(new Uint8Array(plainBuf2));
+        }
+        throw err;
+      }
+    }
+
+    function createChunkLoader(slot, aesKey) {
+      var validUrlSet = getSlotValidUrlSet(slot);
+      var lazyPromise = null;
+      var svgPromise = null;
+      return {
+        hasLazy: Boolean(slot.lazy),
+        hasSvg: Boolean(slot.svg),
+        ensureLazy: function() {
+          if (!slot.lazy) return Promise.resolve(Object.create(null));
+          if (!lazyPromise) {
+            lazyPromise = decryptChunkWithAesKey(slot, slot.lazy, aesKey, validUrlSet, false).then(function(jsonStr) {
+              return JSON.parse(jsonStr);
+            }).catch(function(err) {
+              lazyPromise = null;
+              if (err && err.httpStatus === 404) {
+                tryReloadStaleManifest("检测到新版本，正在刷新同步...");
+              }
+              throw err;
+            });
+          }
+          return lazyPromise;
+        },
+        ensureSvg: function() {
+          if (!slot.svg) return Promise.resolve(Object.create(null));
+          if (!svgPromise) {
+            svgPromise = decryptChunkWithAesKey(slot, slot.svg, aesKey, validUrlSet, false).then(function(jsonStr) {
+              return JSON.parse(jsonStr);
+            }).catch(function(err) {
+              svgPromise = null;
+              if (err && err.httpStatus === 404) {
+                tryReloadStaleManifest("检测到新版本，正在刷新同步...");
+              }
+              throw err;
+            });
+          }
+          return svgPromise;
+        }
+      };
+    }
+
+    function mountDocument(htmlStr, slot, aesKey) {
+      window.__RV_CHUNK_LOADER__ = createChunkLoader(slot, aesKey);
+      window.__RV_EDIT_CRYPTO__ = createEditCryptoBridge(slot, aesKey);
+      document.open("text/html", "replace");
+      document.write(htmlStr);
+      document.close();
+    }
+
+    function findSlotByRoleAndSalt(role, saltB64) {
+      for (var i = 0; i < slots.length; i++) {
+        if (slots[i].role === role && slots[i].s === saltB64) return slots[i];
+      }
+      return null;
+    }
+
+    function loadSavedRecord(storage, keyName, expectedRole) {
+      try {
+        var raw = storage.getItem(keyName);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || !obj.s || !obj.k) return null;
+        var slot = findSlotByRoleAndSalt(obj.role || expectedRole, obj.s);
+        if (!slot) return null;
+        return { slot: slot, keyBytes: b64ToBytes(obj.k) };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveAdminKey(slot, rawKeyBytes) {
+      try {
+        localStorage.setItem(ADMIN_STORE_KEY, JSON.stringify({ role: "admin", s: slot.s, k: bytesToB64(rawKeyBytes) }));
+        sessionStorage.removeItem(GUEST_SESS_KEY);
+      } catch (e) {}
+    }
+
+    function saveGuestSessionKey(slot, rawKeyBytes) {
+      try {
+        sessionStorage.setItem(GUEST_SESS_KEY, JSON.stringify({ role: "guest", s: slot.s, k: bytesToB64(rawKeyBytes) }));
+      } catch (e) {}
+    }
+
+    function clearAllSavedKeys() {
+      try { localStorage.removeItem(ADMIN_STORE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(GUEST_SESS_KEY); } catch (e) {}
+      try { if (typeof caches !== "undefined") caches.delete(BIN_CACHE_NAME); } catch (e) {}
+    }
+
+    visBtn.addEventListener("click", function() {
+      var isPwd = passInput.type === "password";
+      passInput.type = isPwd ? "text" : "password";
+      visBtn.textContent = isPwd ? "🙈" : "👁️";
+    });
+
+    form.addEventListener("submit", async function(ev) {
+      ev.preventDefault();
+      var pass = passInput.value;
+      if (!pass) return;
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "验证中...";
+      setMsg("正在本地校验口令...", true);
+      var lastErr = null;
+      try {
+        // Race all slots in parallel: resolve immediately on first valid slot without waiting for non-matching PBKDF2
+        var slotPromises = slots.map(async function(slot) {
+          var rawKey = await deriveRawKeyBytes(pass, slot.s);
+          var aesKey = await importAesKey(rawKey, slot.role);
+          await verifySlotSentinel(slot, aesKey);
+          return { slot: slot, rawKey: rawKey, aesKey: aesKey };
+        });
+        var hit = null;
+        if (typeof Promise.any === "function") {
+          try {
+            hit = await Promise.any(slotPromises);
+          } catch (aggErr) {
+            lastErr = (aggErr && Array.isArray(aggErr.errors) && aggErr.errors.length) ? aggErr.errors[0] : aggErr;
+          }
+        } else {
+          var checks = await Promise.allSettled(slotPromises);
+          for (var i = 0; i < checks.length; i++) {
+            if (checks[i].status === "fulfilled") { hit = checks[i].value; break; }
+            lastErr = checks[i].reason;
+          }
+        }
+        if (hit) {
+          // Persist verified key before fetching core chunk so a 404 stale-manifest auto-reload unlocks seamlessly
+          if (hit.slot.role === "admin") {
+            if (rememberChk.checked) {
+              saveAdminKey(hit.slot, hit.rawKey);
+            } else {
+              clearAllSavedKeys();
+            }
+          } else {
+            // Guest mode never persists to localStorage; tab-scoped sessionStorage only
+            saveGuestSessionKey(hit.slot, hit.rawKey);
+          }
+          unlockBtn.textContent = "加载中...";
+          setMsg("口令正确，正在加载内容...", true);
+          var html = await decryptCoreWithAesKey(hit.slot, hit.aesKey);
+          mountDocument(html, hit.slot, hit.aesKey);
+          return;
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+      if (lastErr && lastErr.httpStatus === 404 && tryReloadStaleManifest("检测到新版本，正在自动刷新并解锁...")) {
+        return;
+      }
+      if (lastErr && lastErr.name === "OperationError") {
+        clearAllSavedKeys();
+        setMsg("口令不正确，请重试");
+      } else {
+        setMsg("解密失败：" + (lastErr && lastErr.message ? lastErr.message : "网络异常，请刷新重试"));
+      }
+      unlockBtn.disabled = false;
+      unlockBtn.textContent = "解锁查看";
+      passInput.select();
+    });
+
+    // Clean one-shot cache-buster param ?_r=... from address bar and handle ?lock=1
+    var params = new URLSearchParams(location.search);
+    if (params.has("_r")) {
+      params.delete("_r");
+      var cleanSearch = params.toString();
+      try { history.replaceState(null, "", location.pathname + (cleanSearch ? "?" + cleanSearch : "") + location.hash); } catch (e) {}
+    }
+    if (params.get("lock") === "1") {
+      clearAllSavedKeys();
+      revealLockCard();
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      setMsg("已安全锁定，重新输入口令即可查看", true);
+      return;
+    }
+
+    // Attempt instant auto-unlock: overlap sentinel verification with core chunk fetch
+    var saved = loadSavedRecord(localStorage, ADMIN_STORE_KEY, "admin")
+      || loadSavedRecord(sessionStorage, GUEST_SESS_KEY, "guest");
+    if (saved) {
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "自动解锁中...";
+      setMsg("正在自动解锁...", true);
+      var validUrls = getSlotValidUrlSet(saved.slot);
+      var coreBufPromise = fetchChunkCipherBuffer(
+        saved.slot,
+        { file: saved.slot.file, iv: saved.slot.iv, bytes: saved.slot.bytes },
+        validUrls,
+        true,
+        false
+      );
+      importAesKey(saved.keyBytes, saved.slot.role).then(function(aesKey) {
+        return Promise.all([
+          verifySlotSentinel(saved.slot, aesKey),
+          coreBufPromise
+        ]).then(function(res) {
+          return decryptCoreWithAesKey(saved.slot, aesKey, res[1]).then(function(html) {
+            return { html: html, aesKey: aesKey };
+          });
+        });
+      }).then(function(out) {
+        mountDocument(out.html, saved.slot, out.aesKey);
+      }).catch(function(err) {
+        if (err && err.httpStatus === 404 && tryReloadStaleManifest("检测到新版本，正在自动同步...")) {
+          return;
+        }
+        revealLockCard();
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "解锁查看";
+        if (err && err.name === "OperationError") {
+          clearAllSavedKeys();
+          setMsg("文档口令已变更，请重新输入口令", true);
+        } else {
+          setMsg("加载失败，请点击解锁重试（" + (err && err.message ? err.message : "网络异常") + "）");
+        }
+      });
+    } else {
+      revealLockCard();
+    }
+  })();
+  </script>
+</body>
+</html>
